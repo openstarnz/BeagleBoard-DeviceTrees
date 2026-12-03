@@ -25,6 +25,36 @@
 	};
 };
 
+/* Root-level nodes must go through &{/}: a plain "/ { }" block in a plugin is
+ * not turned into a fragment, so the overlay loader drops it.
+ *
+ * Userspace drives these through /sys/class/leds/openstar:<colour>:status
+ * (brightness, or trigger=timer + delay_on/delay_off to blink).
+ */
+&{/} {
+	status-leds {
+		compatible = "gpio-leds";
+		pinctrl-names = "default";
+		pinctrl-0 = <&status_led_pins>;
+
+		led-green {
+			label = "openstar:green:status";
+			color = <LED_COLOR_ID_GREEN>;
+			function = LED_FUNCTION_STATUS;
+			gpios = <&main_gpio1 4 GPIO_ACTIVE_HIGH>;
+			default-state = "off";
+		};
+
+		led-red {
+			label = "openstar:red:status";
+			color = <LED_COLOR_ID_RED>;
+			function = LED_FUNCTION_STATUS;
+			gpios = <&main_gpio1 3 GPIO_ACTIVE_HIGH>;
+			default-state = "off";
+		};
+	};
+};
+
 // many definitions from pinmux/board/pocketbeagle2/pocketbeagle2-pinmux.dts
 &main_pmx0 {
 	main_spi0_pins: main-spi0-pins {
@@ -52,6 +82,15 @@
 		pinctrl-single,pins = <
 			AM62X_IOPAD(0x01D0, PIN_INPUT_PULLUP, 2) /* P2.09 (A15) I2C3_SCL */
 			AM62X_IOPAD(0x01D4, PIN_INPUT_PULLUP, 2) /* P2.11 (B15) I2C3_SDA */
+		>;
+	};
+	/* System status LEDs. P1.25/P1.27 double as the board ADC inputs AIN3/AIN4,
+	 * so those two ADC channels will read the LED drive.
+	 */
+	status_led_pins: status-led-pins {
+		pinctrl-single,pins = <
+			AM62X_IOPAD(0x0188, PIN_OUTPUT, 7) /* P1.25 (AB20) RGMII2_RD1.GPIO1_4 - green status LED */
+			AM62X_IOPAD(0x0184, PIN_OUTPUT, 7) /* P1.27 (AE23) RGMII2_RD0.GPIO1_3 - red status LED */
 		>;
 	};
 	main_uart3_pins_default: main-uart3-default-pins {
