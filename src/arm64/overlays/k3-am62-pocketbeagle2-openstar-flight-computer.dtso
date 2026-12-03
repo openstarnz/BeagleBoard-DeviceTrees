@@ -14,19 +14,15 @@
 /*
  * Helper to show loaded overlays under: /proc/device-tree/chosen/overlays/
  */
-/{
-	compatible = "beagle,am62-pocketbeagle2", "ti,am625";
-	model = "BeagleBoard.org PocketBeagle2";
-
-	chosen {
-		overlays {
-			PB2-OPENSTAR-FLIGHT-COMPUTER.kernel = __TIMESTAMP__;
-		};
+&{/chosen} {
+	overlays {
+		PB2-OPENSTAR-FLIGHT-COMPUTER.kernel = __TIMESTAMP__;
 	};
 };
 
-/* Root-level nodes must go through &{/}: a plain "/ { }" block in a plugin is
- * not turned into a fragment, so the overlay loader drops it.
+/* Nodes outside a labelled parent must go through &{/path}: a plain "/ { }"
+ * block in a plugin is not turned into a fragment, so the overlay loader
+ * silently drops it.
  *
  * Userspace drives these through /sys/class/leds/openstar:<colour>:status
  * (brightness, or trigger=timer + delay_on/delay_off to blink).
